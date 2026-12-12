@@ -1,0 +1,6 @@
+{
+  "name": "MatrixPass",
+  "description": "Simulasi interaktif serangan brute-force password email dengan visualisasi terminal Matrix real-time dan grafik tingkat kesulitan password.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

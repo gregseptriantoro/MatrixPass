@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --bg-canvas: #050a06;
+    --bg-surface: #0b120e;
+    --bg-elevated: #101b14;
+    --border-hairline: rgba(74, 222, 128, 0.16);
+    --text-primary: #e2efe7;
+    --text-muted: #86a392;
+    --accent-phosphor: #4ade80;
+    --accent-phosphor-strong: #22c55e;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Matrix terminal custom scrollbar */
+.matrix-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.matrix-scroll::-webkit-scrollbar-track {
+  background: rgba(5, 10, 6, 0.7);
+}
+
+.matrix-scroll::-webkit-scrollbar-thumb {
+  background: rgba(74, 222, 128, 0.25);
+  border-radius: 3px;
+}
+
+.matrix-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(74, 222, 128, 0.45);
+}
+
+/* Subtle scanline overlay for the terminal stage only */
+.terminal-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(74, 222, 128, 0.025) 0px,
+    rgba(74, 222, 128, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .motion-safe-only {
+    animation: none !important;
+    transition: none !important;
+  }
+}

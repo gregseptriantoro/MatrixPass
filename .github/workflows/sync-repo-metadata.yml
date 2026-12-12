@@ -1,0 +1,62 @@
+name: Sinkronisasi Deskripsi & Topics Repo GitHub
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - '.github/repo-metadata.json'
+      - '.github/workflows/sync-repo-metadata.yml'
+
+jobs:
+  sync-metadata:
+    name: Perbarui Deskripsi, Homepage & Topics Repo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositori
+        uses: actions/checkout@v4
+
+      - name: Sinkronkan metadata ke GitHub API
+        env:
+          GH_TOKEN: ${{ secrets.REPO_METADATA_TOKEN || github.token }}
+          REPO_FULL: ${{ github.repository }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          DESCRIPTION=$(jq -r '.description' .github/repo-metadata.json)
+          TOPICS_JSON=$(jq -c '{names: .topics}' .github/repo-metadata.json)
+
+          if [[ "$REPO_NAME" == *.github.io ]]; then
+            HOMEPAGE="https://${REPO_OWNER}.github.io/"
+          else
+            HOMEPAGE="https://${REPO_OWNER}.github.io/${REPO_NAME}/"
+          fi
+
+          PAYLOAD=$(jq -n --arg desc "$DESCRIPTION" --arg home "$HOMEPAGE" '{description: $desc, homepage: $home}')
+
+          set +e
+          gh api -X PATCH "repos/${REPO_FULL}" --input - <<< "$PAYLOAD"
+          PATCH_CODE=$?
+          gh api -X PUT "repos/${REPO_FULL}/topics" --input - <<< "$TOPICS_JSON"
+          TOPICS_CODE=$?
+          set -e
+
+          if [ $PATCH_CODE -ne 0 ] || [ $TOPICS_CODE -ne 0 ]; then
+            {
+              echo "### Perlu Token dengan Izin Pengaturan Repositori"
+              echo "Token bawaan \`GITHUB_TOKEN\` tidak selalu memiliki izin mengubah deskripsi/topics repositori."
+              echo "Tambahkan Secret \`REPO_METADATA_TOKEN\` (Fine-grained PAT dengan izin *Administration: Read & Write*) di Settings -> Secrets and variables -> Actions, atau jalankan skrip lokal:"
+              echo "\`\`\`bash"
+              echo "bash scripts/sync-github-repo.sh"
+              echo "\`\`\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          {
+            echo "### Metadata Repositori Berhasil Disinkronkan"
+            echo "- **Deskripsi**: ${DESCRIPTION}"
+            echo "- **Homepage**: ${HOMEPAGE}"
+          } >> "$GITHUB_STEP_SUMMARY"

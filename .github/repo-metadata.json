@@ -1,0 +1,14 @@
+{
+  "description": "Simulasi interaktif brute-force password email secara real-time dengan efek terminal Matrix, tiga mode serangan (Dictionary, Karakter Acak, Hybrid), dan grafik tingkat kesulitan berbasis entropi.",
+  "topics": [
+    "brute-force-simulator",
+    "password-strength",
+    "cybersecurity-education",
+    "matrix-terminal",
+    "entropy-analysis",
+    "react",
+    "typescript",
+    "vite",
+    "tailwindcss"
+  ]
+}
